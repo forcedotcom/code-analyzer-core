@@ -69,7 +69,7 @@ export class FlowAnalyzerEngine extends Engine {
         this.emitDescribeRulesProgressEvent(0);
         if (!this.config.target_org) {
             // The engine is opt-in: without a target org it offers no rules, so scans without --target-org are unaffected.
-            this.emitLogEvent(LogLevel.Debug, getMessage('NoTargetOrg', `engines.${ENGINE_NAME}.target_org`));
+            this.emitLogEvent(LogLevel.Debug, getMessage('NoTargetOrg'));
             this.emitDescribeRulesProgressEvent(100);
             return [];
         }
@@ -164,7 +164,7 @@ export class FlowAnalyzerEngine extends Engine {
     private async ensureAuthenticated(): Promise<void> {
         if (!this.config.target_org) {
             // Never let auth fall back to the default Salesforce CLI org.
-            throw new Error(getMessage('MissingTargetOrg', `engines.${ENGINE_NAME}.target_org`));
+            throw new Error(getMessage('NoTargetOrg'));
         }
         await this.authService.initialize({ targetOrg: this.config.target_org });
     }

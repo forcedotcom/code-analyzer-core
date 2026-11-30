@@ -82,7 +82,7 @@ describe('FlowAnalyzerEngine', () => {
         expect(apiClient.describeRules).not.toHaveBeenCalled();
         expect(logEvents).toContainEqual(expect.objectContaining({
             logLevel: LogLevel.Debug,
-            message: getMessage('NoTargetOrg', 'engines.flow-analyzer.target_org')
+            message: getMessage('NoTargetOrg')
         }));
         expect(logEvents.filter(e => e.logLevel <= LogLevel.Warn)).toEqual([]);
     });
@@ -95,7 +95,7 @@ describe('FlowAnalyzerEngine', () => {
         expect(results.insights).toEqual(expect.objectContaining({
             status: 'skipped',
             error: expect.objectContaining({
-                message: getMessage('MissingTargetOrg', 'engines.flow-analyzer.target_org')
+                message: getMessage('NoTargetOrg')
             })
         }));
     });

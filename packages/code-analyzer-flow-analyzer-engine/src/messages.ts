@@ -31,11 +31,8 @@ const MESSAGE_CATALOG: { [key: string]: string } = {
     ConfigFieldDescription_max_payload_bytes:
         `Maximum total decoded payload size in bytes for one analyze request.`,
 
-    MissingTargetOrg:
-        `Flow Analyzer requires an explicit target org. Set '%s' or pass --target-org <org-alias>.`,
-
     NoTargetOrg:
-        `Flow Analyzer is inactive because no target org is configured. To enable it, set '%s' or pass --target-org <org-alias>.`,
+        `Code Analyzer skipped the Flow Analyzer engine because it needs a target org to run. To run this engine, set engines.flow-analyzer.target_org in code-analyzer.yml or add --target-org <org-alias> to your command.`,
 
     InvalidApiVersion:
         `The value of '%s' must be an API version such as '69.0', but was '%s'.`,
@@ -56,7 +53,7 @@ const MESSAGE_CATALOG: { [key: string]: string } = {
         `Access token not available for the selected org.`,
 
     NoFlowFiles:
-        `No Flow files have been targeted in the workspace.`,
+        `No Flow files found in the target workspace. Specify a path containing Flow files or update your target directory.`,
 
     CatalogUnavailable:
         `Code Analyzer skipped Flow Analyzer because the rule catalog could not be retrieved from the target org: %s`,
