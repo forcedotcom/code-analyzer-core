@@ -1,14 +1,23 @@
-import { ConfigObject, ConfigValueExtractor, EnginePluginV1 } from '@salesforce/code-analyzer-engine-api';
-import { FlowAnalyzerEnginePlugin } from '../src';
+import path from 'node:path';
+import { ConfigObject, ConfigValueExtractor, EnginePluginV1, Workspace } from '@salesforce/code-analyzer-engine-api';
+import { ConfigAggregator } from '@salesforce/core';
+import { createEnginePlugin } from '../src';
 import { FlowAnalyzerEngine } from '../src/engine';
 import { getMessage } from '../src/messages';
 import { ENGINE_NAME } from '../src/constants';
 
 describe('Tests for the FlowAnalyzerEnginePlugin', () => {
-    let plugin: EnginePluginV1;
+    const plugin = createEnginePlugin() as EnginePluginV1;
+    const defaultOrgConfig = {key: 'target-org', isLocal: () => false, isGlobal: () => false, isEnvVar: () => false};
+    let getDefaultOrg: jest.SpiedFunction<typeof ConfigAggregator.getValue>;
 
-    beforeAll(() => {
-        plugin = new FlowAnalyzerEnginePlugin();
+    beforeEach(() => {
+        getDefaultOrg = jest.spyOn(ConfigAggregator, 'getValue')
+            .mockReturnValue({ ...defaultOrgConfig, value: undefined });
+    });
+
+    afterEach(() => {
+        getDefaultOrg.mockRestore();
     });
 
     it('returns flow-analyzer from getAvailableEngineNames', () => {
@@ -17,12 +26,12 @@ describe('Tests for the FlowAnalyzerEnginePlugin', () => {
 
     it('throws when createEngine is called with an invalid name', async () => {
         await expect(plugin.createEngine('error_engine', {})).rejects.toThrow(
-            getMessage('UnsupportedEngineName', 'error_engine'));
+            "Expected engine 'flow-analyzer' but received 'error_engine'.");
     });
 
     it('throws when describeEngineConfig is called with an invalid name', () => {
         expect(() => plugin.describeEngineConfig('error_engine')).toThrow(
-            getMessage('UnsupportedEngineName', 'error_engine'));
+            "Expected engine 'flow-analyzer' but received 'error_engine'.");
     });
 
     it('describes the flow-analyzer config schema', () => {
@@ -38,10 +47,34 @@ describe('Tests for the FlowAnalyzerEnginePlugin', () => {
         expect(await plugin.createEngine(ENGINE_NAME, config as ConfigObject)).toBeInstanceOf(FlowAnalyzerEngine);
     });
 
-    it('creates a FlowAnalyzerEngine without target_org so scans without --target-org are not broken', async () => {
+    it('creates a FlowAnalyzerEngine even if neither org is configured', async () => {
         const config = await plugin.createEngineConfig(ENGINE_NAME, new ConfigValueExtractor({}, `engines.${ENGINE_NAME}`));
         expect(config.target_org).toBeUndefined();
         expect(await plugin.createEngine(ENGINE_NAME, config as ConfigObject)).toBeInstanceOf(FlowAnalyzerEngine);
+    });
+
+    it('uses the CLI default org when no explicit org is configured', async () => {
+        getDefaultOrg.mockReturnValue({ ...defaultOrgConfig, value: 'picked-org' });
+        const makeExtractor = (config: ConfigObject) => new ConfigValueExtractor(config, `engines.${ENGINE_NAME}`);
+
+        const explicit = await plugin.createEngineConfig(ENGINE_NAME, makeExtractor({target_org: 'explicit-org'}));
+        expect(explicit.target_org).toBe('explicit-org');
+        expect(getDefaultOrg).not.toHaveBeenCalled();
+
+        const fallback = await plugin.createEngineConfig(ENGINE_NAME, makeExtractor({}));
+        expect(fallback.target_org).toBe('picked-org');
+        expect(getDefaultOrg).toHaveBeenCalledWith('target-org');
+    });
+
+    it('reports a missing CLI org even when the workspace has no Flow files', async () => {
+        getDefaultOrg.mockImplementation(() => {
+            throw new Error('CLI config unavailable');
+        });
+        const config = await plugin.createEngineConfig(ENGINE_NAME, new ConfigValueExtractor({}, `engines.${ENGINE_NAME}`));
+        const engine = await plugin.createEngine(ENGINE_NAME, config);
+        const workspace = new Workspace('id', [path.join(__dirname, 'test-data', 'example-workspaces', 'contains-no-flows')]);
+        await expect(engine.describeRules({workspace, workingFolder: 'tmp', logFolder: 'tmp'}))
+            .rejects.toThrow('[FLOW_ANALYZER_NO_TARGET_ORG]');
     });
 
     it('rejects non-positive numeric config', async () => {
@@ -137,6 +170,6 @@ describe('Tests for the FlowAnalyzerEnginePlugin', () => {
         await expect(plugin.createEngineConfig('error_engine', new ConfigValueExtractor({
             target_org: 'my-org'
         }, 'engines.error_engine'))).rejects.toThrow(
-            getMessage('UnsupportedEngineName', 'error_engine'));
+            "Expected engine 'flow-analyzer' but received 'error_engine'.");
     });
 });

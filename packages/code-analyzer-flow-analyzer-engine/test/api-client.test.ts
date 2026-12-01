@@ -63,6 +63,15 @@ describe('FlowAnalyzerApiClient', () => {
         expect(fetchImpl.mock.calls[0][0]).toContain('/flowbuilder/flow-analyzer/rules');
     });
 
+    it('rejects duplicate catalog rule IDs during rule discovery', async () => {
+        const fetchImpl = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({ rules: [{ id: 'R1' }, { id: 'R1' }] })
+        });
+        await expect(createClient(fetchImpl).describeRules()).rejects.toThrow(getMessage('CatalogMalformed'));
+    });
+
     it('maps a top-level catalog array and numeric severity', async () => {
         const fetchImpl = jest.fn().mockResolvedValue({
             ok: true,

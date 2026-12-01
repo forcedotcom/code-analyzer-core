@@ -46,10 +46,14 @@ export class FlowAnalyzerApiClient {
     async describeRules(): Promise<RuleDescription[]> {
         const payload = await this.requestJson<FlowAnalyzerRulesResponse>('GET', this.rulesPath);
         const rules = Array.isArray(payload) ? payload : payload.rules;
-        if (!rules) {
+        if (!Array.isArray(rules)) {
             throw new FlowAnalyzerError(getMessage('CatalogMalformed'));
         }
-        return rules.map(rule => this.toRuleDescription(rule));
+        const descriptions = rules.map(rule => this.toRuleDescription(rule));
+        if (new Set(descriptions.map(rule => rule.name)).size !== descriptions.length) {
+            throw new FlowAnalyzerError(getMessage('CatalogMalformed'));
+        }
+        return descriptions;
     }
 
     async analyze(files: CollectedFlowFile[], ruleSelection?: FlowAnalyzerRuleSelection): Promise<FlowAnalyzerFinding[]> {

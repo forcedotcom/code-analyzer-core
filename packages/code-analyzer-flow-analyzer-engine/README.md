@@ -16,7 +16,7 @@ engines:
 
 `vXX.X` is the target org's API version, but never lower than 68.0, the first version with the Flow Analyzer endpoints. To pin a version, set `api_version` (for example `api_version: "69.0"`).
 
-The CLI `--target-org` flag populates `target_org`. When `target_org` isn't set, the engine is inactive: it offers no rules and makes no network calls, so scans without `--target-org` are unaffected. The engine never falls back to the default Salesforce CLI org.
+When `flow-analyzer` is explicitly selected in the CLI, it uses `--target-org` first, then the engine's `target_org` setting, then the Salesforce CLI default org. If no org can be resolved, Flow Analyzer reports a setup error and the other selected engines continue. Programmatic callers create the plugin with `createEnginePlugin()` and can supply `target_org` to override the Salesforce CLI default org.
 
 ## Commands
 

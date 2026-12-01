@@ -1,14 +1,8 @@
 import { getMessageFromCatalog } from '@salesforce/code-analyzer-engine-api';
 
 const MESSAGE_CATALOG: { [key: string]: string } = {
-    UnsupportedEngineName:
-        `The FlowAnalyzerEnginePlugin doesn't support an engine named '%s'.`,
-
-    ConfigOverview:
-        `Configuration for the Flow Analyzer engine. Authentication uses the Salesforce CLI session for the --target-org value.`,
-
     ConfigFieldDescription_target_org:
-        `Target Salesforce org alias or username. Typically set by the CLI --target-org flag. When not set, Flow Analyzer is inactive and offers no rules. Flow Analyzer never falls back to the default org.`,
+        `Target Salesforce org alias or username. When Flow Analyzer is selected in the CLI, --target-org takes precedence over this setting. If neither is set, Flow Analyzer uses the Salesforce CLI default org.`,
 
     ConfigFieldDescription_api_timeout_ms:
         `Maximum time to wait for Flow Analyzer API responses, in milliseconds. Default: 300000 (5 minutes).`,
@@ -34,6 +28,9 @@ const MESSAGE_CATALOG: { [key: string]: string } = {
     NoTargetOrg:
         `Code Analyzer skipped the Flow Analyzer engine because it needs a target org to run. To run this engine, set engines.flow-analyzer.target_org in code-analyzer.yml or add --target-org <org-alias> to your command.`,
 
+    NoCliTargetOrg:
+        `[FLOW_ANALYZER_NO_TARGET_ORG] Flow Analyzer requires a target org. Set the Salesforce CLI default target-org, configure engines.flow-analyzer.target_org, or pass --target-org.`,
+
     InvalidApiVersion:
         `The value of '%s' must be an API version such as '69.0', but was '%s'.`,
 
@@ -44,7 +41,7 @@ const MESSAGE_CATALOG: { [key: string]: string } = {
         `The value of '%s' must be greater than 0.`,
 
     OrgNotFound:
-        `The org '%s' isn't authenticated or doesn't exist.\n\nTo fix this:\nCheck available orgs:      sf org list\nAuthenticate the org:    sf org login web --alias %s\nUse a different org:                 sf config set target-org <alias>`,
+        `[FLOW_ANALYZER_INVALID_TARGET_ORG] The org '%s' isn't authenticated or doesn't exist.\n\nTo fix this:\nCheck available orgs:      sf org list\nAuthenticate the org:    sf org login web --alias %s\nUse a different org:                 sf config set target-org <alias>`,
 
     AuthNotInitialized:
         `Auth service not initialized. Call initialize() first.`,

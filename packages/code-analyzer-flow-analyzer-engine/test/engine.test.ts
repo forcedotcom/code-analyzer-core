@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { EventType, LogEvent, LogLevel, RuleDescription, SeverityLevel, Workspace } from '@salesforce/code-analyzer-engine-api';
+import { RuleDescription, SeverityLevel, Workspace } from '@salesforce/code-analyzer-engine-api';
 import { FlowAnalyzerEngine } from '../src/engine';
 import { FlowAnalyzerEngineConfig } from '../src/config';
 import { FlowAnalyzerAuthService } from '../src/services/FlowAnalyzerAuthService';
@@ -69,22 +69,14 @@ describe('FlowAnalyzerEngine', () => {
         expect(version).toMatch(/\d+\.\d+\.\d+.*/);
     });
 
-    it('is inactive and offers no rules when no target org is configured', async () => {
+    it('reports the missing org before trying to fetch rules', async () => {
         const engine = createEngine({ target_org: undefined });
-        const logEvents: LogEvent[] = [];
-        engine.onEvent(EventType.LogEvent, (event: LogEvent) => logEvents.push(event));
         const workspace = new Workspace('id', [path.join(TEST_DATA_FOLDER, 'example-workspaces', 'contains-one-flow')]);
 
-        const rules = await engine.describeRules(createDescribeOptions(workspace));
-
-        expect(rules).toEqual([]);
+        await expect(engine.describeRules(createDescribeOptions(workspace)))
+            .rejects.toThrow(getMessage('NoCliTargetOrg'));
         expect(authService.initialize).not.toHaveBeenCalled();
         expect(apiClient.describeRules).not.toHaveBeenCalled();
-        expect(logEvents).toContainEqual(expect.objectContaining({
-            logLevel: LogLevel.Debug,
-            message: getMessage('NoTargetOrg')
-        }));
-        expect(logEvents.filter(e => e.logLevel <= LogLevel.Warn)).toEqual([]);
     });
 
     it('skips runRules without authenticating against the default org when no target org is configured', async () => {

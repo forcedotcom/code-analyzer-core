@@ -5,8 +5,8 @@ import {
     Engine,
     EnginePluginV1
 } from '@salesforce/code-analyzer-engine-api';
+import { ConfigAggregator } from '@salesforce/core';
 import { FlowAnalyzerEngine } from './engine';
-import { getMessage } from './messages';
 import { ENGINE_NAME } from './constants';
 import {
     FLOW_ANALYZER_ENGINE_CONFIG_DESCRIPTION,
@@ -26,17 +26,31 @@ export class FlowAnalyzerEnginePlugin extends EnginePluginV1 {
 
     async createEngineConfig(engineName: string, configValueExtractor: ConfigValueExtractor): Promise<ConfigObject> {
         validateEngineName(engineName);
-        return await validateAndNormalizeConfig(configValueExtractor) as ConfigObject;
+        const config = await validateAndNormalizeConfig(configValueExtractor);
+        if (!config.target_org) {
+            config.target_org = this.getDefaultTargetOrg();
+        }
+        return config as ConfigObject;
     }
 
     async createEngine(engineName: string, engineConfig: ConfigObject): Promise<Engine> {
         validateEngineName(engineName);
         return new FlowAnalyzerEngine(engineConfig as FlowAnalyzerEngineConfig);
     }
+
+    private getDefaultTargetOrg(): string | undefined {
+        try {
+            const value = ConfigAggregator.getValue('target-org').value;
+            return typeof value === 'string' ? value.trim() || undefined : undefined;
+        } catch {
+            // Org configuration is optional for other engines in the same scan.
+            return undefined;
+        }
+    }
 }
 
 function validateEngineName(engineName: string): void {
     if (engineName !== ENGINE_NAME) {
-        throw new Error(getMessage('UnsupportedEngineName', engineName));
+        throw new Error(`Expected engine '${ENGINE_NAME}' but received '${engineName}'.`);
     }
 }

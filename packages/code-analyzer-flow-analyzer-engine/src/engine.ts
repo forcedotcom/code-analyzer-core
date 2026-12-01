@@ -11,6 +11,7 @@ import {
 } from '@salesforce/code-analyzer-engine-api';
 import { ENGINE_NAME } from './constants';
 import { FlowAnalyzerEngineConfig } from './config';
+import { FlowAnalyzerError } from './FlowAnalyzerError';
 import { getMessage } from './messages';
 import { CollectedFlowFile, FlowAnalyzerFinding } from './types';
 import { FlowAnalyzerAuthService } from './services/FlowAnalyzerAuthService';
@@ -68,10 +69,7 @@ export class FlowAnalyzerEngine extends Engine {
     async describeRules(describeOptions: DescribeOptions): Promise<RuleDescription[]> {
         this.emitDescribeRulesProgressEvent(0);
         if (!this.config.target_org) {
-            // The engine is opt-in: without a target org it offers no rules, so scans without --target-org are unaffected.
-            this.emitLogEvent(LogLevel.Debug, getMessage('NoTargetOrg'));
-            this.emitDescribeRulesProgressEvent(100);
-            return [];
+            throw new FlowAnalyzerError(getMessage('NoCliTargetOrg'));
         }
         if (describeOptions.workspace) {
             const collected = await this.fileCollector.collect(describeOptions.workspace);

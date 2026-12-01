@@ -34,7 +34,6 @@ export const DEFAULT_FLOW_ANALYZER_ENGINE_CONFIG: FlowAnalyzerEngineConfig = {
 };
 
 export const FLOW_ANALYZER_ENGINE_CONFIG_DESCRIPTION: ConfigDescription = {
-    overview: getMessage('ConfigOverview'),
     fieldDescriptions: {
         target_org: {
             descriptionText: getMessage('ConfigFieldDescription_target_org'),
