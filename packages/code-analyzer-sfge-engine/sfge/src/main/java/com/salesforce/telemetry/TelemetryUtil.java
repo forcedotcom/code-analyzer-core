@@ -13,20 +13,6 @@ public final class TelemetryUtil {
     private static final String MAIN_THREAD_NAME = "main";
 
     /**
-     * Posts a telemetry event in response to a {@link org.apache.logging.log4j.Logger#warn} call.
-     *
-     * @param message - The message being logged.
-     * @param cause - The exception attached to the log, if available.
-     */
-    public static void postWarningTelemetry(String message, @Nullable Throwable cause) {
-        EventType eventType =
-                isMainThread() ? EventType.MAIN_THREAD_WARNING : EventType.RULE_THREAD_WARNING;
-        StackTraceElement[] trace =
-                cause == null ? Thread.currentThread().getStackTrace() : cause.getStackTrace();
-        postTelemetry("warning", message, trace, eventType);
-    }
-
-    /**
      * Posts a telemetry event in response to an {@link
      * com.salesforce.exception.SfgeRuntimeException} being thrown.
      *
@@ -89,16 +75,6 @@ public final class TelemetryUtil {
     }
 
     private enum EventType {
-        /**
-         * Indicates that an unsupported scenario was encountered in the main thread, and in
-         * response a warning was logged but execution continued to the best of its ability.
-         */
-        MAIN_THREAD_WARNING,
-        /**
-         * Indicates that an unsupported scenario was encountered in a rule executor thread, and in
-         * response a warning was logged but execution continued to the best of its ability.
-         */
-        RULE_THREAD_WARNING,
         /**
          * Indicates than an unsupported scenario was encountered in the main thread, and that an
          * exception was thrown in response. This typically means that the process as a whole was
