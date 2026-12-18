@@ -53,7 +53,7 @@ export class FlowScannerEngine extends Engine {
         this.emitDescribeRulesProgressEvent(0);
         const hasWorkspaceAndNoTargetedFlows = await this.hasWorkspaceAndNoTargetedFlows(describeOptions?.workspace);
         if (hasWorkspaceAndNoTargetedFlows) {
-            this.emitLogEvent(LogLevel.Debug, 'No Flow files have been targeted in the workspace. Returning no flow rules.');
+            this.emitLogEvent(LogLevel.Debug, 'No Flow files found in the target workspace. Specify a path containing Flow files or update your target directory.');
             this.emitDescribeRulesProgressEvent(100);
             return [];
         }
